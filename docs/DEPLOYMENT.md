@@ -4,7 +4,7 @@
 
 Bộ chạy hiện tại dành cho máy chủ Windows 10/11 x64, Node.js 24 LTS x64, SQL Server Express cục bộ instance `SQLEXPRESS` và Microsoft ODBC Driver 18 for SQL Server x64. Máy người chơi chỉ cần trình duyệt. Không cần SSMS để chạy web; SSMS hữu ích khi xem hoặc sao lưu database.
 
-Repo chứa mã nguồn và schema, không chứa phần mềm SQL Server, dữ liệu trên máy cũ, mật khẩu, file `.env` hoặc chứng chỉ. Máy mới tạo database mới. Muốn mang lịch sử/tài khoản cũ sang phải backup/restore riêng. Chưa xác nhận khả năng chạy Linux/macOS với bộ cài này.
+Repo chứa mã nguồn, schema và file `.env` mặc định. Phần mềm SQL Server, dữ liệu máy cũ, mật khẩu và chứng chỉ được quản lý riêng. Máy mới tạo database mới. Muốn mang lịch sử/tài khoản cũ sang phải backup/restore riêng. Chưa xác nhận khả năng chạy Linux/macOS với bộ cài này.
 
 ## Lần đầu trên máy chủ mới
 
@@ -41,7 +41,7 @@ Không cần mở cổng 5173 hoặc cổng SQL Server. Không bật port forwar
 
 ## Cấu hình theo máy, không sửa code
 
-Chỉ chỉnh file `.env` ở thư mục gốc repo và khởi động lại. File này được bỏ qua khi push, các lần cập nhật repo không ghi đè nó. Biến môi trường đã đặt trong hệ điều hành được ưu tiên hơn file này.
+Git theo dõi file `.env` ở gốc KingOfChess. Đặt cấu hình riêng trong biến môi trường của hệ điều hành rồi khởi động lại ứng dụng. Các biến này được ưu tiên hơn file mặc định.
 
 | Biến | Mặc định từ mẫu | Ý nghĩa |
 | --- | --- | --- |
@@ -54,13 +54,13 @@ Chỉ chỉnh file `.env` ở thư mục gốc repo và khởi động lại. Fi
 | ALLOWED_ORIGINS | rỗng | Thêm origin phân cách bằng dấu phẩy, ví dụ https://chess.example.edu; không có dấu / cuối |
 | DB_CONNECTION_STRING | không đặt | Tự dùng Windows Authentication với SQLEXPRESS cục bộ |
 
-Nếu instance SQL có tên khác, thêm cấu hình kết nối trong `.env`, thay `TEN_INSTANCE` bằng tên thật:
+Nếu instance SQL có tên khác, thêm cấu hình kết nối trong biến môi trường Windows theo mẫu sau, thay `TEN_INSTANCE` bằng tên thật:
 
 ```dotenv
 DB_CONNECTION_STRING="Driver={ODBC Driver 18 for SQL Server};Server=lpc:.\TEN_INSTANCE;Database={database};Trusted_Connection=Yes;Encrypt=Yes;TrustServerCertificate=Yes;"
 ```
 
-Giữ nguyên `{database}` để chương trình kết nối `master` lúc tạo database rồi chuyển sang database ứng dụng. Mẫu này chỉ dùng shared memory với SQL Server cục bộ. SQL từ xa cần cấu hình TCP, chứng chỉ và tài khoản phù hợp riêng. Không đưa mật khẩu vào README hoặc commit `.env`.
+Giữ nguyên `{database}` để chương trình kết nối `master` lúc tạo database rồi chuyển sang database ứng dụng. Mẫu này chỉ dùng shared memory với SQL Server cục bộ. SQL từ xa cần cấu hình TCP, chứng chỉ và tài khoản phù hợp riêng. Không đưa mật khẩu vào README hoặc file `.env` được Git theo dõi.
 
 `frontend/.env.example` dành cho phát triển; để trống `VITE_WS_URL`. Bản triển khai lấy host, cổng và ws/wss từ URL trình duyệt, không có IP máy cũ trong bundle. Không tạo `frontend/.env` trỏ WebSocket sang máy khác.
 

@@ -20,6 +20,8 @@ git clone https://github.com/DESCHILL/KingOfChess.git
 cd KingOfChess
 ```
 
+Repo đã kèm `.env` mặc định cho SQL Server Express và demo LAN. Nếu bản cũ đã có `.env` chưa được Git theo dõi, hãy lưu bản riêng ngoài repo rồi di chuyển file đó ra trước khi pull. Đặt giá trị riêng bằng biến môi trường Windows. Không lưu mật khẩu hoặc khóa truy cập vào file được Git theo dõi.
+
 ## Chạy trên máy
 
 Yêu cầu Windows, Node.js 24, npm, SQL Server Express instance SQLEXPRESS và Microsoft ODBC Driver 18 for SQL Server. Dịch vụ SQL Server phải đang chạy. Backend dùng tài khoản Windows hiện tại để kết nối; tài khoản này cần quyền tạo database trong lần chạy đầu và quyền đọc/ghi database sau đó.

@@ -6,6 +6,7 @@ repomix*
 NOTES.md
 .env.*
 !.env.example
+!/.env
 logs/
 evidence/
 backups/
