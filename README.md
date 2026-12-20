@@ -76,7 +76,13 @@ Bài kiểm thử tạo tài khoản tạm, kiểm tra đăng nhập, quyền xe
 
 ## Chơi với máy
 
-Trang `/computer` hiện là giao diện xem trước chọn màu quân và độ khó. Chưa tích hợp đối thủ máy; chưa thể bắt đầu ván ở chế độ này.
+Trang `/computer` có thể chơi ngay, không cần đăng nhập. Chọn trắng hoặc đen và một trong ba mức Dễ, Vừa, Khó. Máy dùng tìm kiếm minimax với cắt tỉa alpha-beta, đánh giá quân và vị trí, chạy trong Web Worker để không chặn giao diện. Đây là bộ máy luyện tập cơ bản, không phải mô hình đã huấn luyện hay engine cấp độ thi đấu chuyên nghiệp.
+
+Có bắt đầu ván, đầu hàng, xác nhận bỏ ván để đấu lại, danh sách nước đi và nhận biết chiếu hết/hòa. Ván không tính giờ; lưu trong sessionStorage của tab để khôi phục khi tải lại trang hoặc quay lại mục Chơi với máy. Ván đấu máy chưa lưu vào SQL Server hoặc lịch sử tài khoản và không được giữ sau khi đóng tab.
+
+Bàn cờ cho phép chọn Hậu, Xe, Tượng hoặc Mã khi phong cấp ở cả phòng trực tuyến và đấu máy. Có thể dùng phím Tab và Enter để chọn ô cờ. Thanh điều hướng gồm Trang chủ, Phòng chơi, Chơi với máy, Lịch sử và Tài khoản; ghép trận nhanh vẫn truy cập từ trang chủ.
+
+Kiểm thử bộ máy và khôi phục ván: `npm run test --prefix frontend`. `npm test` chạy cả kiểm thử backend và bộ máy.
 
 ## Nguồn gốc
 

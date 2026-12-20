@@ -68,7 +68,7 @@ const server = createServer((req, res) => {
             const games = await query("SELECT TOP 100 g.Id AS id,g.RoomCode AS code,g.Status AS status,g.Result AS result,g.CreatedAt AS createdAt,g.UpdatedAt AS updatedAt,w.Username AS whiteName,b.Username AS blackName FROM dbo.Games g JOIN dbo.Users w ON w.Id=g.WhiteId LEFT JOIN dbo.Users b ON b.Id=g.BlackId WHERE g.WhiteId=? OR g.BlackId=? ORDER BY g.CreatedAt DESC", [user.id, user.id]);
             respond(res, 200, { games }); return;
         }
-        const match = /^\/api\/games\/([a-f0-9-]{36})$/.exec(path);
+        const match = /^\/api\/games\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i.exec(path);
         if (match && req.method === "GET") {
             const rows = await query<{ Snapshot: string }>("SELECT Snapshot FROM dbo.Games WHERE Id=? AND (WhiteId=? OR BlackId=?)", [match[1], user.id, user.id]);
             if (!rows[0]) { respond(res, 404, { error: "Không tìm thấy ván cờ" }); return; }

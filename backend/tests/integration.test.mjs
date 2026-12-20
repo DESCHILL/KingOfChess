@@ -120,6 +120,9 @@ test("SQL Server and HTTP: accounts, sessions, saved games, reconnect and privat
         assert.ok(played.clock.white <= 180000);
         const detail = await request(`/games/${created.gameId}`, undefined, alice.cookie);
         assert.match(detail.data.game.pgn, /e4/);
+        const upperDetail = await request(`/games/${created.gameId.toUpperCase()}`, undefined, alice.cookie);
+        assert.equal(upperDetail.status, 200);
+        assert.match(upperDetail.data.game.pgn, /e4/);
         assert.equal((await request(`/games/${created.gameId}`, undefined, viewer.cookie)).status, 404);
         a.ws.close();
         const reconnected = await connect(signedIn.cookie);

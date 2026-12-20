@@ -44,19 +44,19 @@ export const GamePanel = ({ status, color, isMyTurn, moveNumber, result, onFindM
     children?: ReactNode;
 }) => {
     const ended = result ? resultText(result, color) : null;
-    return (<aside className="w-full lg:w-[22rem] min-h-[340px] pointer-events-auto rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_20px_50px_-20px_rgba(0,0,0,0.8)] p-8 flex flex-col justify-center">
+    return (<aside className="w-full lg:w-[22rem] min-h-[340px] pointer-events-auto rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-300/40 p-8 flex flex-col justify-center">
 
             {status === "connecting" && (<div className="flex flex-col items-center text-center">
-                    <div className="w-10 h-10 border-2 border-emerald-400 border-t-transparent rounded-full motion-safe:animate-spin"/>
-                    <p className="mt-6 text-lg text-slate-200">Connecting to the server</p>
-                    <p className="mt-2 text-sm text-slate-500 max-w-xs">
+                    <div className="w-10 h-10 border-2 border-emerald-600 border-t-transparent rounded-full motion-safe:animate-spin"/>
+                    <p className="mt-6 text-lg text-slate-800">Connecting to the server</p>
+                    <p className="mt-2 text-sm text-slate-600 max-w-xs">
                         If it was asleep, this can take up to a minute.
                     </p>
                 </div>)}
 
             {status === "idle" && (<div>
-                    <h2 className="font-display text-5xl font-bold text-white leading-none">Ready to play?</h2>
-                    <p className="mt-4 text-slate-400 leading-relaxed">
+                    <h2 className="font-display text-5xl font-bold text-slate-950 leading-none">Ready to play?</h2>
+                    <p className="mt-4 text-slate-600 leading-relaxed">
                         You'll be paired with the next player who's looking for a game.
                     </p>
                     <div className="mt-8">
@@ -66,18 +66,18 @@ export const GamePanel = ({ status, color, isMyTurn, moveNumber, result, onFindM
 
             {status === "searching" && (<div className="flex flex-col items-center text-center">
                     <img src="/wn.svg" alt="" className="w-16 h-16 motion-safe:animate-pulse"/>
-                    <p className="mt-6 text-lg text-slate-200">Finding an opponent</p>
+                    <p className="mt-6 text-lg text-slate-800">Finding an opponent</p>
                     <SearchTimer />
                 </div>)}
 
             {status === "playing" && (<div>
-                    <div className="flex items-center gap-3 text-slate-400">
+                    <div className="flex items-center gap-3 text-slate-600">
                         <img src={color === "white" ? "/wk.svg" : "/bk.svg"} alt="" className="w-8 h-8"/>
                         <span>You're playing {color}</span>
                     </div>
                     
                     <div className="mt-10 grid">
-                        <h2 aria-hidden={!isMyTurn} className={`[grid-area:1/1] font-display text-6xl font-bold leading-none text-white transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none ${isMyTurn ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2"}`}>
+                        <h2 aria-hidden={!isMyTurn} className={`[grid-area:1/1] font-display text-6xl font-bold leading-none text-slate-950 transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none ${isMyTurn ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2"}`}>
                             Your move.
                         </h2>
                         <h2 aria-hidden={isMyTurn} className={`[grid-area:1/1] font-display text-6xl font-bold leading-none text-slate-500 transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none ${isMyTurn ? "opacity-0 translate-y-2" : "opacity-100 translate-y-0"}`}>
@@ -88,8 +88,8 @@ export const GamePanel = ({ status, color, isMyTurn, moveNumber, result, onFindM
                 </div>)}
 
             {status === "over" && ended && (<div>
-                    <h2 className="font-display text-5xl font-bold text-white leading-none">{ended.title}</h2>
-                    <p className="mt-4 text-lg text-slate-300">{ended.subtitle}</p>
+                    <h2 className="font-display text-5xl font-bold text-slate-950 leading-none">{ended.title}</h2>
+                    <p className="mt-4 text-lg text-slate-700">{ended.subtitle}</p>
                 </div>)}
             {children}
         </aside>);
