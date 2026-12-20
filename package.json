@@ -6,6 +6,7 @@
     "start": "node backend/dist/index.js",
     "doctor": "node scripts/doctor.mjs",
     "evidence": "node scripts/evidence.mjs",
+    "benchmark": "node backend/benchmarks/rooms.mjs",
     "test": "node --test backend/tests/rooms.test.mjs backend/tests/deployment.test.mjs && npm run test --prefix frontend",
     "test:integration": "node --test backend/tests/integration.test.mjs",
     "lint": "npm run lint --prefix frontend",

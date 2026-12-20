@@ -33,7 +33,27 @@ test("built frontend serves deep links and assets without exposing source or env
         }
         const html = await (await fetch(base)).text();
         const asset = html.match(/src="([^"]+\.js)"/)[1];
-        assert.equal((await fetch(base + asset)).status, 200);
+        const assetResponse = await fetch(base + asset);
+        assert.equal(assetResponse.status, 200);
+        const content = await assetResponse.text();
+        const etag = assetResponse.headers.get("etag");
+        assert.ok(etag, "OPT-03 built assets expose an HTTP validator");
+        const head = await fetch(base + asset, { method: "HEAD" });
+        assert.equal(head.status, 200); assert.equal(await head.text(), "");
+        assert.equal(head.headers.get("content-length"), String(Buffer.byteLength(content)));
+        assert.equal(head.headers.get("etag"), etag);
+        assert.match(head.headers.get("cache-control"), /immutable/);
+        for (const validator of [etag, `"old-build", ${etag}`, "*"]) {
+            const cached = await fetch(base + asset, { headers: { "If-None-Match": validator } });
+            assert.equal(cached.status, 304); assert.equal(await cached.text(), "");
+            assert.equal(cached.headers.get("etag"), etag);
+        }
+        const changed = await fetch(base + asset, { headers: { "If-None-Match": '"old-build"' } });
+        assert.equal(changed.status, 200); assert.equal(await changed.text(), content);
+        const page = await fetch(base + "/rooms");
+        const cachedPage = await fetch(base + "/rooms", { headers: { "If-None-Match": page.headers.get("etag") } });
+        assert.equal(cachedPage.status, 304);
+        assert.equal(cachedPage.headers.get("cache-control"), "no-cache");
         for (const path of ["/.env", "/backend/src/auth.ts", "/%2e%2e%5c.env", "/missing.js"]) assert.equal((await fetch(base + path)).status, 404);
         assert.equal((await fetch(base + "/api/me")).status, 418);
         assert.equal((await fetch(base + "/", { method: "HEAD" })).status, 200);

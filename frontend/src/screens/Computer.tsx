@@ -68,7 +68,7 @@ export const Computer = () => {
             <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-8 items-start">
                 <section className="flex flex-col items-center gap-4">
                     <p role="status" className="font-semibold text-center">{status}</p>
-                    <ChessBoard key={`${session.round}-${session.color}`} board={chess.board()} chess={chess} setBoard={() => {}} socket={null} color={session.color} disabled={!session.started || finished || thinking} onMove={move => {
+                    <ChessBoard key={`${session.round}-${session.color}`} chess={chess} color={session.color} disabled={!session.started || finished || thinking} onMove={move => {
                         if (!session.started || finished || !humanTurn) return;
                         const next = new Chess();
                         if (session.pgn) next.loadPgn(session.pgn);

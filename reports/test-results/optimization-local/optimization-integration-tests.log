@@ -1,0 +1,14 @@
+
+> test:integration
+> node --test backend/tests/integration.test.mjs
+
+✔ tabs sharing all browser cookies keep separate identities and logout scope (571.8213ms)
+✔ SQL Server and HTTP: accounts, sessions, saved games, reconnect and private history (2070.0264ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2837.8167

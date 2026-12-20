@@ -2,6 +2,24 @@
 
 Website cờ vua trực tuyến với tài khoản, phòng bằng mã, ghép trận nhanh, đồng hồ và lịch sử ván lưu trong SQL Server.
 
+## Tài liệu Word
+
+Sau khi clone hoặc pull, mở thư mục [docs/bao-cao](docs/bao-cao) bằng File Explorer. Trên GitHub, chọn từng tệp rồi bấm **Download raw file** để mở bằng Word.
+
+- [Kịch bản thuyết trình cá nhân 5–10 phút](docs/bao-cao/Kich_ban_KingOfChess.docx)
+- [Hướng dẫn chạy và phân tích luồng xử lý từng chức năng](docs/bao-cao/Huong_dan_chay_va_phan_tich_code_KingOfChess.docx)
+- [Báo cáo đồ án](docs/bao-cao/Bao_cao_KingOfChess_hoan_thien.docx)
+- [Nguồn sơ đồ và hướng dẫn chỉnh sửa](docs/bao-cao/HUONG_DAN.md)
+
+## Tải hoặc cập nhật
+
+Lần đầu chạy hai lệnh sau. Nếu đã có repo, vào thư mục dự án trên nhánh main và chạy `git pull --ff-only origin main`. Thay đường dẫn máy mẫu trong tài liệu Word bằng thư mục vừa tải.
+
+```powershell
+git clone https://github.com/DESCHILL/KingOfChess.git
+cd KingOfChess
+```
+
 ## Chạy trên máy
 
 Yêu cầu Windows, Node.js 24, npm, SQL Server Express instance SQLEXPRESS và Microsoft ODBC Driver 18 for SQL Server. Dịch vụ SQL Server phải đang chạy. Backend dùng tài khoản Windows hiện tại để kết nối; tài khoản này cần quyền tạo database trong lần chạy đầu và quyền đọc/ghi database sau đó.
@@ -89,3 +107,11 @@ Kiểm thử bộ máy và khôi phục ván: `npm run test --prefix frontend`. 
 Dựa trên [DevChess của Devdhar Manpuria](https://github.com/DevdharManpuria/devchess). Xem LICENSE và ATTRIBUTION.md.
 
 Repository: [DESCHILL/KingOfChess](https://github.com/DESCHILL/KingOfChess).
+
+## Tối ưu hiệu năng
+
+- Máy chủ chỉ phân tích lại PGN khi thế cờ đổi; mỗi phòng dùng chung một bản tin đồng hồ cho các kết nối. Thao tác vẫn chỉ được xác nhận sau khi lưu database thành công.
+- Các màn hình ngoài trang chủ được tải khi truy cập, kèm thông báo đang tải và trang thử lại nếu có lỗi. Bàn cờ và lịch sử nước đi không tính lại theo mỗi nhịp đồng hồ.
+- File web được truyền theo stream; `HEAD` không đọc toàn bộ file và `If-None-Match` nhận `304` khi file chưa thay đổi.
+
+Sau khi build, chạy `npm run benchmark` để đo cập nhật đồng hồ trên dữ liệu mô phỏng trong bộ nhớ. Xem [phương án và kết quả đo](docs/OPTIMIZATION.md), [kế hoạch kiểm thử](TEST-PLAN.md) và [kết quả kiểm thử](TEST-RESULTS.md). Benchmark này không phải phép đo tải SQL Server hoặc nhiều máy thật.

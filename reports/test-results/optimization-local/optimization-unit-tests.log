@@ -1,0 +1,46 @@
+
+> test
+> node --test backend/tests/rooms.test.mjs backend/tests/deployment.test.mjs && npm run test --prefix frontend
+
+✔ LAN origins follow machine IPv4 and configured port; HTTPS cookies configurable (12.226ms)
+✔ built frontend serves deep links and assets without exposing source or env (102.2151ms)
+Room operation failed Error: Simulated database failure
+    at Object.save (file:///<repo>/backend/tests/rooms.test.mjs:12:47)
+    at RoomManager.commit (file:///<repo>/backend/dist/RoomManager.js:103:26)
+    at file:///<repo>/backend/dist/RoomManager.js:332:28
+Room operation failed Error: Simulated database failure
+    at Object.save (file:///<repo>/backend/tests/rooms.test.mjs:12:47)
+    at RoomManager.commit (file:///<repo>/backend/dist/RoomManager.js:103:26)
+    at file:///<repo>/backend/dist/RoomManager.js:332:28
+✔ room seats, spectators, permissions, duplicate moves and rematch history (15.3658ms)
+✔ reconnect preserves seat, moves and server clock; duplicate tabs are one player (3.1075ms)
+✔ disconnect grace and timeout finish games without further moves (2.0275ms)
+✔ backend restart restores saved PGN and deducts elapsed time (3.7149ms)
+✔ database failure does not accept an unsaved move (3.5579ms)
+✔ OPT-01 clock ticks update every viewer without changing the saved game or revision (2.7569ms)
+✔ OPT-02 a failed checkmate save can be retried and rematched without stale position data (11.5624ms)
+✔ quick matchmaking uses same clock and durable state; checkmate can rematch (5.0087ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 325.4422
+
+> kingofchess-web@0.0.0 test
+> node --test tests/*.test.mjs
+
+✔ computer returns legal moves for both colors at every level (1622.6344ms)
+✔ computer takes immediate checkmate and does not move after game over (703.5523ms)
+✔ computer handles promotion and preserves repetition history (12.5701ms)
+✔ saved computer game restores moves, side, difficulty and resignation (2.4984ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2498.0555

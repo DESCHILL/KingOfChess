@@ -6,6 +6,7 @@ import { MoveSchema } from "./messages.js";
 
 type Player = { id: string; username: string };
 type Result = { winner: "white" | "black" | null; reason: string };
+type Position = { pgn: string; fen: string; turn: "w" | "b"; insufficientMaterial: boolean };
 export type SavedRoom = {
     code: string; gameId: string; mode: "room" | "quick";
     white: Player; black: Player | null; members: string[];
@@ -24,6 +25,7 @@ const graceMs = 120000;
 export class RoomManager {
     private rooms = new Map<string, SavedRoom>();
     private clients = new Map<string, Set<WebSocket>>();
+    private positions = new Map<string, Position>();
     private queue: Promise<void> = Promise.resolve();
     constructor(private store: RoomStore, private now: () => number = Date.now) {}
 
@@ -49,28 +51,59 @@ export class RoomManager {
     private find(id: string) { return [...this.rooms.values()].find(room => room.members.includes(id)); }
     private online(id: string) { return Boolean(this.clients.get(id)?.size); }
     private board(room: SavedRoom) { const board = new Chess(); if (room.pgn) board.loadPgn(room.pgn); return board; }
+    private position(room: SavedRoom) {
+        const cached = this.positions.get(room.code);
+        if (cached?.pgn === room.pgn) return cached;
+        const board = this.board(room);
+        // Cache derived values only. A candidate move must not mutate a cached board
+        // before its database transaction succeeds.
+        const position: Position = { pgn: room.pgn, fen: board.fen(), turn: board.turn(), insufficientMaterial: board.isInsufficientMaterial() };
+        this.positions.set(room.code, position);
+        return position;
+    }
     private remaining(room: SavedRoom, now = this.now()) {
-        const turn = this.board(room).turn();
+        const turn = this.position(room).turn;
         const elapsed = room.status === "playing" ? Math.max(0, now - room.turnAt) : 0;
         return { white: Math.max(0, room.whiteMs - (turn === "w" ? elapsed : 0)), black: Math.max(0, room.blackMs - (turn === "b" ? elapsed : 0)) };
     }
-    private payload(room: SavedRoom, id: string) {
+    private clockPayload(room: SavedRoom, now = this.now()) {
         return {
-            ...room, members: undefined, offline: undefined, restart: undefined,
-            role: room.white.id === id ? "white" : room.black?.id === id ? "black" : "spectator",
-            fen: this.board(room).fen(),
-            viewers: room.members.filter(member => member !== room.white.id && member !== room.black?.id).length,
-            players: [room.white, room.black].filter(player => player && room.members.includes(player.id)).length,
+            code: room.code, clock: this.remaining(room, now),
             whiteOnline: this.online(room.white.id), blackOnline: Boolean(room.black && this.online(room.black.id)),
-            reconnectSeconds: Object.fromEntries(Object.entries(room.offline).map(([user, since]) => [user, Math.max(0, Math.ceil((graceMs - (this.now() - since)) / 1000))])),
-            clock: this.remaining(room), turn: this.board(room).turn(),
-            restartRequested: room.restart.includes(id), restartPending: room.restart.length > 0,
+            reconnectSeconds: Object.fromEntries(Object.entries(room.offline).map(([user, since]) => [user, Math.max(0, Math.ceil((graceMs - (now - since)) / 1000))])),
         };
     }
+    private state(room: SavedRoom) {
+        const position = this.position(room);
+        return {
+            ...room, members: undefined, offline: undefined, restart: undefined,
+            ...this.clockPayload(room), fen: position.fen, turn: position.turn,
+            viewers: room.members.filter(member => member !== room.white.id && member !== room.black?.id).length,
+            players: [room.white, room.black].filter(player => player && room.members.includes(player.id)).length,
+            restartPending: room.restart.length > 0,
+        };
+    }
+    private payload(room: SavedRoom, id: string, state = this.state(room)) {
+        return { ...state, role: room.white.id === id ? "white" : room.black?.id === id ? "black" : "spectator", restartRequested: room.restart.includes(id) };
+    }
     private broadcast(room: SavedRoom, type = "room_state") {
-        for (const id of room.members) for (const ws of this.clients.get(id) || []) {
-            this.send(ws, type, type === "room_clock" ? { code: room.code, clock: this.remaining(room), whiteOnline: this.online(room.white.id), blackOnline: Boolean(room.black && this.online(room.black.id)), reconnectSeconds: this.payload(room, id).reconnectSeconds } : this.payload(room, id));
+        if (type === "room_clock") {
+            const message = JSON.stringify({ type, payload: this.clockPayload(room) });
+            for (const id of room.members) for (const ws of this.clients.get(id) || []) {
+                if (ws.readyState === 1) ws.send(message);
+            }
+            return;
         }
+        const state = this.state(room);
+        for (const id of room.members) {
+            const message = JSON.stringify({ type, payload: this.payload(room, id, state) });
+            for (const ws of this.clients.get(id) || []) if (ws.readyState === 1) ws.send(message);
+        }
+    }
+    private async remove(room: SavedRoom) {
+        await this.store.remove(room.code);
+        this.rooms.delete(room.code);
+        this.positions.delete(room.code);
     }
     private async commit(room: SavedRoom) {
         room.updatedAt = this.now();
@@ -88,7 +121,7 @@ export class RoomManager {
         if (room.status !== "playing") return false;
         const clock = this.remaining(room);
         if (clock.white <= 0 || clock.black <= 0) {
-            const winner = this.board(room).isInsufficientMaterial() ? null : clock.white <= 0 ? "black" : "white";
+            const winner = this.position(room).insufficientMaterial ? null : clock.white <= 0 ? "black" : "white";
             this.finish(room, { winner, reason: "timeout" });
             return true;
         }
@@ -136,7 +169,7 @@ export class RoomManager {
                     await this.commit(room);
                 }
                 if (!room.members.some(id => this.online(id)) && room.status === "finished" && this.now() - room.updatedAt > graceMs) {
-                    await this.store.remove(room.code); this.rooms.delete(room.code);
+                    await this.remove(room);
                 }
             }
         });
@@ -160,7 +193,7 @@ export class RoomManager {
                     room.members = room.members.filter(id => id !== user.id);
                     delete room.offline[user.id]; room.restart = [];
                     await this.commit(room);
-                    if (!room.members.length) { await this.store.remove(room.code); this.rooms.delete(room.code); }
+                    if (!room.members.length) await this.remove(room);
                 }
                 for (const client of this.clients.get(user.id) || []) this.send(client, "room_left", {});
                 return;

@@ -1,46 +1,33 @@
-import { useState } from "react";
-import type { Color, PieceSymbol, Square } from "chess.js";
+import { memo, useMemo, useState } from "react";
+import type { Square } from "chess.js";
 import { Chess } from "chess.js";
 const CHECK_GLOW = "radial-gradient(circle closest-side, #ff2020 0%, #ef4444 50%, rgba(239,68,68,0.8) 80%, rgba(239,68,68,0.45) 100%)";
-export const ChessBoard = ({ board, socket, chess, setBoard, color, disabled, onMove }: {
-    board: ({
-        square: Square;
-        type: PieceSymbol;
-        color: Color;
-    } | null)[][];
-    socket: WebSocket | null;
+export type ChessBoardMove = { from: Square; to: Square; promotion?: string };
+export const ChessBoard = memo(function ChessBoard({ chess, color, disabled, onMove }: {
     chess: Chess;
-    setBoard: React.Dispatch<React.SetStateAction<({
-        square: Square;
-        type: PieceSymbol;
-        color: Color;
-    } | null)[][]>>;
     color: "white" | "black" | null;
     disabled: boolean;
-    onMove?: (move: { from: Square; to: Square; promotion?: string }) => void;
-}) => {
+    onMove?: (move: ChessBoardMove) => void;
+}) {
     const [selection, setSelection] = useState<{ from: Square; fen: string } | null>(null);
     const [promotion, setPromotion] = useState<{ from: Square; to: Square; fen: string } | null>(null);
-    const fen = chess.fen();
+    const { board, fen, lastMove, checkedKingSquare, gameOver } = useMemo(() => {
+        const board = chess.board();
+        return {
+            board, fen: chess.fen(), lastMove: chess.history({ verbose: true }).at(-1),
+            checkedKingSquare: chess.inCheck() ? board.flat().find(p => p?.type === "k" && p.color === chess.turn())?.square : undefined,
+            gameOver: chess.isGameOver(),
+        };
+    }, [chess]);
     const from = selection?.fen === fen ? selection.from : null;
-    const legalMoves = from && !disabled ? chess.moves({ square: from, verbose: true }).map(move => move.to) : [];
+    const legalMoves = useMemo(() => new Set(from && !disabled ? chess.moves({ square: from, verbose: true }).map(move => move.to) : []), [chess, from, disabled]);
     const myColor = color === "white" ? "w" : "b";
     const isBlack = color === "black";
     const displayBoard = isBlack ? [...board].reverse().map(row => [...row].reverse()) : board;
-    const lastMove = chess.history({ verbose: true }).at(-1);
-    const checkedKingSquare = chess.inCheck()
-        ? board.flat().find(p => p?.type === "k" && p.color === chess.turn())?.square
-        : undefined;
-    const canMove = !disabled && color !== null && chess.turn() === myColor && !chess.isGameOver();
-    const sendMove = (move: { from: Square; to: Square; promotion?: string }) => {
+    const canMove = !disabled && Boolean(onMove) && color !== null && chess.turn() === myColor && !gameOver;
+    const sendMove = (move: ChessBoardMove) => {
         if (!canMove) return;
-        if (onMove) onMove(move);
-        else {
-            if (!socket || socket.readyState !== WebSocket.OPEN) return;
-            try { chess.move(move); } catch { return; }
-            setBoard(chess.board());
-            socket.send(JSON.stringify({ type: "move", move }));
-        }
+        onMove?.(move);
         setSelection(null);
         setPromotion(null);
     };
@@ -60,7 +47,7 @@ export const ChessBoard = ({ board, socket, chess, setBoard, color, disabled, on
                     const isLastMove = lastMove?.from === squareRepresentation || lastMove?.to === squareRepresentation;
                     const isInCheck = checkedKingSquare === squareRepresentation;
                     return (<button type="button" aria-label={squareRepresentation} disabled={!canMove || (promotion?.fen === fen)} onClick={() => {
-                            if (!canMove || (!onMove && (!socket || socket.readyState !== WebSocket.OPEN)))
+                            if (!canMove)
                                 return;
                             if (chess.turn() !== myColor)
                                 return;
@@ -74,7 +61,7 @@ export const ChessBoard = ({ board, socket, chess, setBoard, color, disabled, on
                             }
                             if (!from)
                                 return;
-                            if (!legalMoves.includes(squareRepresentation)) {
+                            if (!legalMoves.has(squareRepresentation)) {
                                 setSelection(null);
                                 return;
                             }
@@ -91,7 +78,7 @@ export const ChessBoard = ({ board, socket, chess, setBoard, color, disabled, on
 
                                 
                                 
-                                {legalMoves.includes(squareRepresentation) && (<span className="absolute top-0 left-0 w-full h-full flex justify-center items-center pointer-events-none">
+                                {legalMoves.has(squareRepresentation) && (<span className="absolute top-0 left-0 w-full h-full flex justify-center items-center pointer-events-none">
                                         <span className="w-[25%] h-[25%] bg-slate-800 rounded-full opacity-50"></span>
                                     </span>)}
                             </button>);
@@ -99,4 +86,4 @@ export const ChessBoard = ({ board, socket, chess, setBoard, color, disabled, on
                 </div>;
         })}
         </div>);
-};
+});

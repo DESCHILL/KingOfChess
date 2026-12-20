@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" version="24.7.17" type="device">
+  <diagram name="Hinh_1_1_kien_truc_hien_tai" id="Hinh_1_1_kien_truc_hien_tai">
+    <mxGraphModel dx="900" dy="710" page="1" pageScale="1" pageWidth="900" pageHeight="710" grid="1" gridSize="10">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="n2" value="Kiến trúc KingOfChess hiện tại" style="text;strokeColor=none;fillColor=none;whiteSpace=wrap;html=0;fontFamily=Times New Roman;fontSize=28;fontStyle=1;fontColor=#000000;strokeWidth=1.5;strokeColor=#000000;fillColor=#FFFFFF;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="10" y="10" width="880" height="50" />
+        </mxCell>
+        <mxCell id="n3" value="Trình duyệt React&#10;Rooms, History, Computer&#10;Cookie và sessionStorage" style="rounded=0;whiteSpace=wrap;html=0;fontFamily=Times New Roman;fontSize=28;fontStyle=0;fontColor=#000000;strokeWidth=1.5;strokeColor=#000000;fillColor=#FFFFFF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="100" width="380" height="190" />
+        </mxCell>
+        <mxCell id="n4" value="Web Worker&#10;computerEngine&#10;Ba mức độ" style="rounded=0;whiteSpace=wrap;html=0;fontFamily=Times New Roman;fontSize=28;fontStyle=0;fontColor=#000000;strokeWidth=1.5;strokeColor=#000000;fillColor=#FFFFFF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="520" y="100" width="340" height="190" />
+        </mxCell>
+        <mxCell id="n5" value="Một backend Node.js, cổng 8080&#10;HTTP API, WebSocket, RoomManager" style="rounded=0;whiteSpace=wrap;html=0;fontFamily=Times New Roman;fontSize=28;fontStyle=0;fontColor=#000000;strokeWidth=1.5;strokeColor=#000000;fillColor=#FFFFFF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="390" width="820" height="120" />
+        </mxCell>
+        <mxCell id="n6" value="SQL Server Express&#10;Users, Sessions, Rooms, Games" style="rounded=0;whiteSpace=wrap;html=0;fontFamily=Times New Roman;fontSize=27;fontStyle=0;fontColor=#000000;strokeWidth=1.5;strokeColor=#000000;fillColor=#FFFFFF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="235" y="600" width="430" height="90" />
+        </mxCell>
+        <mxCell id="e7" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1.5;strokeColor=#000000;endArrow=block;endFill=1;dashed=0;exitX=1;exitY=0.315789;exitDx=0;exitDy=0;entryX=0;entryY=0.315789;entryDx=0;entryDy=0;" source="n3" target="n4">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="420" y="160" />
+            <mxPoint as="targetPoint" x="520" y="160" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n8" value="PGN" style="text;strokeColor=none;fillColor=none;whiteSpace=wrap;html=0;fontFamily=Times New Roman;fontSize=24;fontStyle=0;fontColor=#000000;strokeWidth=1.5;strokeColor=#000000;fillColor=#FFFFFF;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="423" y="115" width="94" height="35" />
+        </mxCell>
+        <mxCell id="e9" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1.5;strokeColor=#000000;endArrow=block;endFill=1;dashed=0;exitX=0;exitY=0.763158;exitDx=0;exitDy=0;entryX=1;entryY=0.763158;entryDx=0;entryDy=0;" source="n4" target="n3">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="520" y="245" />
+            <mxPoint as="targetPoint" x="420" y="245" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n10" value="Nước đi" style="text;strokeColor=none;fillColor=none;whiteSpace=wrap;html=0;fontFamily=Times New Roman;fontSize=22;fontStyle=0;fontColor=#000000;strokeWidth=1.5;strokeColor=#000000;fillColor=#FFFFFF;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="421" y="248" width="100" height="35" />
+        </mxCell>
+        <mxCell id="e11" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1.5;strokeColor=#000000;endArrow=block;endFill=1;dashed=0;exitX=0.486842;exitY=1;exitDx=0;exitDy=0;entryX=0.22561;entryY=0;entryDx=0;entryDy=0;" source="n3" target="n5">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="225" y="290" />
+            <mxPoint as="targetPoint" x="225" y="390" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n12" value="HTTP / WebSocket" style="text;strokeColor=none;fillColor=none;whiteSpace=wrap;html=0;fontFamily=Times New Roman;fontSize=26;fontStyle=0;fontColor=#000000;strokeWidth=1.5;strokeColor=#000000;fillColor=#FFFFFF;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="245" y="320" width="265" height="40" />
+        </mxCell>
+        <mxCell id="n13" value="Đấu máy chạy cục bộ;&#10;không lưu vào Games" style="text;strokeColor=none;fillColor=none;whiteSpace=wrap;html=0;fontFamily=Times New Roman;fontSize=25;fontStyle=0;fontColor=#000000;strokeWidth=1.5;strokeColor=#000000;fillColor=#FFFFFF;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="480" y="310" width="400" height="60" />
+        </mxCell>
+        <mxCell id="e14" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1.5;strokeColor=#000000;endArrow=block;endFill=1;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" source="n5" target="n6">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="450" y="510" />
+            <mxPoint as="targetPoint" x="450" y="600" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n15" value="ODBC, Windows Authentication" style="text;strokeColor=none;fillColor=none;whiteSpace=wrap;html=0;fontFamily=Times New Roman;fontSize=25;fontStyle=0;fontColor=#000000;strokeWidth=1.5;strokeColor=#000000;fillColor=#FFFFFF;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="465" y="530" width="420" height="65" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

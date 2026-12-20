@@ -1,4 +1,6 @@
-import { readFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
+import { pipeline } from "node:stream/promises";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -17,10 +19,23 @@ export async function serveFrontend(req: IncomingMessage, res: ServerResponse, p
         res.writeHead(404); res.end(); return true;
     }
     try {
-        const data = await readFile(file);
-        res.writeHead(200, { "Content-Type": types[extname(file)] || "application/octet-stream", "Content-Length": data.length, "Cache-Control": path.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache" });
-        res.end(req.method === "HEAD" ? undefined : data);
+        const info = await stat(file);
+        if (!info.isFile()) { res.writeHead(404); res.end(); return true; }
+        const etag = `W/"${info.size.toString(16)}-${info.mtimeMs.toString(16)}"`;
+        const headers = {
+            "Content-Type": types[extname(file)] || "application/octet-stream",
+            "Cache-Control": decoded.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache",
+            ETag: etag,
+        };
+        const validators = req.headers["if-none-match"]?.split(",").map(value => value.trim().replace(/^W\//, ""));
+        if (validators?.some(value => value === "*" || value === etag.replace(/^W\//, ""))) {
+            res.writeHead(304, headers); res.end(); return true;
+        }
+        res.writeHead(200, { ...headers, "Content-Length": info.size });
+        if (req.method === "HEAD") res.end();
+        else await pipeline(createReadStream(file), res);
     } catch {
+        if (res.headersSent) { res.destroy(); return true; }
         res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
         res.end("Không tìm thấy trang. Hãy chạy npm run build trước khi npm start.");
     }

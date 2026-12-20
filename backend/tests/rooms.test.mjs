@@ -94,6 +94,52 @@ test("database failure does not accept an unsaved move", async () => {
     await f.move(f.a, f.x, "e2", "e4"); assert.match(f.last(f.y).pgn, /e4/);
 });
 
+test("OPT-01 clock ticks update every viewer without changing the saved game or revision", async () => {
+    const f = fixture(); await f.start(5);
+    await f.move(f.a, f.x, "e2", "e4");
+    await f.send(f.c, f.z, { type: "room_join", code: f.last(f.x).code });
+    const before = f.last(f.x);
+    const saved = structuredClone(f.rooms.get(before.code));
+    for (const ws of [f.x, f.y, f.z]) ws.messages.length = 0;
+    f.advance(2500); await f.manager.tick();
+    for (const ws of [f.x, f.y, f.z]) {
+        assert.equal(ws.messages.length, 1);
+        const clock = f.last(ws, "room_clock");
+        assert.deepEqual(clock.clock, { white: 300000, black: 297500 });
+        assert.equal(clock.whiteOnline, true); assert.equal(clock.blackOnline, true);
+        assert.deepEqual(clock.reconnectSeconds, {});
+        assert.equal(clock.pgn, undefined); assert.equal(clock.revision, undefined);
+    }
+    assert.deepEqual(f.rooms.get(before.code), saved);
+    await f.manager.disconnect(f.b, f.y);
+    f.advance(5000); await f.manager.tick();
+    assert.equal(f.last(f.z, "room_clock").reconnectSeconds[f.b.id], 115);
+    assert.equal(f.last(f.z, "room_clock").blackOnline, false);
+    await f.send(f.a, f.x, { type: "room_sync" });
+    assert.equal(f.last(f.x).revision, before.revision + 1);
+    assert.deepEqual(f.last(f.x).clock, { white: 300000, black: 292500 });
+});
+
+test("OPT-02 a failed checkmate save can be retried and rematched without stale position data", async () => {
+    const f = fixture(); await f.start();
+    await f.move(f.a, f.x, "f2", "f3"); await f.move(f.b, f.y, "e7", "e5");
+    await f.move(f.a, f.x, "g2", "g4");
+    const before = f.last(f.y);
+    f.failure(true); await assert.rejects(f.move(f.b, f.y, "d8", "h4"));
+    f.failure(false); await f.send(f.b, f.y, { type: "room_sync" });
+    assert.equal(f.last(f.y).fen, before.fen);
+    assert.equal(f.last(f.y).turn, "b"); assert.equal(f.last(f.y).status, "playing");
+    assert.equal(f.last(f.y).revision, before.revision);
+    await f.move(f.b, f.y, "d8", "h4");
+    assert.deepEqual(f.last(f.x).result, { winner: "black", reason: "checkmate" });
+    await f.send(f.a, f.x, { type: "room_restart", round: 1 });
+    await f.send(f.b, f.y, { type: "room_restart", round: 1 });
+    assert.equal(f.last(f.x).pgn, ""); assert.equal(f.last(f.x).turn, "w");
+    assert.equal(f.last(f.x).role, "black");
+    await f.move(f.b, f.y, "d2", "d4");
+    assert.match(f.last(f.x).pgn, /d4/);
+});
+
 test("quick matchmaking uses same clock and durable state; checkmate can rematch", async () => {
     const f = fixture(); await f.connect();
     await f.send(f.a, f.x, { type: "init_game", minutes: 5 });

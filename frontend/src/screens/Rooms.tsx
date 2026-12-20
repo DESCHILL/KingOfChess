@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Chess } from "chess.js";
 import { SiteNav } from "../components/SiteNav";
-import { ChessBoard } from "../components/ChessBoard";
+import { ChessBoard, type ChessBoardMove } from "../components/ChessBoard";
 import { RematchControls } from "../components/RematchControls";
 import { useSocket } from "../hooks/useSocket";
 import { useAuth } from "../hooks/useAuth";
@@ -33,6 +33,7 @@ export const Rooms = ({ quick = false }: { quick?: boolean }) => {
     const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const pgn = room?.pgn;
     const chess = useMemo(() => { const game = new Chess(); if (pgn) game.loadPgn(pgn); return game; }, [pgn]);
+    const moveText = useMemo(() => chess.history().map((move, i) => `${i % 2 === 0 ? `${Math.floor(i / 2) + 1}. ` : ""}${move}`).join(" "), [chess]);
 
     useEffect(() => {
         if (!socket) return;
@@ -54,13 +55,15 @@ export const Rooms = ({ quick = false }: { quick?: boolean }) => {
         if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "room_sync" }));
         return () => { clearTimeout(timer.current); socket.removeEventListener("message", receive); socket.removeEventListener("close", closed); };
     }, [socket]);
-    const send = (type: string, extra: Record<string, unknown> = {}) => {
+    const send = useCallback((type: string, extra: Record<string, unknown> = {}) => {
         if (!socket || socket.readyState !== WebSocket.OPEN) { setError("Chưa kết nối máy chủ"); return; }
         setError(""); setPending(true);
         socket.send(JSON.stringify({ type, ...extra }));
         clearTimeout(timer.current);
         timer.current = setTimeout(() => { setPending(false); setError("Máy chủ chưa xác nhận. Vui lòng chờ kết nối hoặc thử lại."); }, 10000);
-    };
+    }, [socket]);
+    const gameId = room?.gameId, revision = room?.revision;
+    const move = useCallback((move: ChessBoardMove) => send("room_move", { move, gameId, revision }), [send, gameId, revision]);
     const result = room?.result;
     const title = room?.status === "waiting" ? (room.mode === "quick" ? "Đang tìm đối thủ" : "Đang chờ đối thủ") : room?.status === "finished" ? "Ván cờ đã kết thúc" : chess.turn() === "w" ? "Lượt quân trắng" : "Lượt quân đen";
     const role = room?.role === "white" ? "Quân trắng" : room?.role === "black" ? "Quân đen" : "Người xem";
@@ -103,7 +106,7 @@ export const Rooms = ({ quick = false }: { quick?: boolean }) => {
                         {room[side] && !(side === "white" ? room.whiteOnline : room.blackOnline) && <p className="text-xs text-amber-700 mt-2">Mất kết nối{room.status === "playing" ? ` · còn ${room.reconnectSeconds[room[side]!.id] ?? 120}s để quay lại` : ""}</p>}
                     </div>)}</div>
                     <div className="flex justify-between w-full max-w-[512px] text-sm text-slate-600"><span>{role}</span><span>{title}</span></div>
-                    <ChessBoard key={`${room.gameId}-${room.role}`} board={chess.board()} chess={chess} setBoard={() => {}} socket={socket} color={room.role === "spectator" ? null : room.role} disabled={locked || room.role === "spectator" || room.status !== "playing"} onMove={move => send("room_move", { move, gameId: room.gameId, revision: room.revision })} />
+                    <ChessBoard key={`${room.gameId}-${room.role}`} chess={chess} color={room.role === "spectator" ? null : room.role} disabled={locked || room.role === "spectator" || room.status !== "playing"} onMove={move} />
                     {room.role === "spectator" && <p className="text-amber-700 text-sm">Bạn đang xem trực tiếp, không thể đi quân.</p>}
                 </section>
                 <aside className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -118,7 +121,7 @@ export const Rooms = ({ quick = false }: { quick?: boolean }) => {
                     <p className="text-xs text-slate-600 mt-3">Tải lại trang hoặc mất mạng: có 120 giây quay lại, đồng hồ vẫn chạy. Nút thoát là rời ván ngay.</p>
                     <Link to="/history" className="inline-block mt-4 text-emerald-700 text-sm">Lịch sử và xem lại ván →</Link>
                     <h3 className="text-sm font-semibold mt-5 mb-2">Nước đi đã lưu</h3>
-                    <p className="max-h-36 overflow-auto font-mono text-sm text-slate-600 leading-7 break-words">{chess.history().map((move, i) => `${i % 2 === 0 ? `${Math.floor(i / 2) + 1}. ` : ""}${move}`).join(" ") || "Chưa có nước đi"}</p>
+                    <p className="max-h-36 overflow-auto font-mono text-sm text-slate-600 leading-7 break-words">{moveText || "Chưa có nước đi"}</p>
                 </aside>
             </div>}
         </main>

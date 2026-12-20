@@ -1,0 +1,9 @@
+{
+  "rooms": 3,
+  "spectatorsPerRoom": 8,
+  "plies": 40,
+  "ticks": 20,
+  "messages": 600,
+  "durationMs": 1.17,
+  "node": "v24.15.0"
+}

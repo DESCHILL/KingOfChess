@@ -1,0 +1,80 @@
+{
+  "base_commit": "96ec919990176cc0951840273c3a061512622e33",
+  "branch": "codex/optimize-game-performance",
+  "local_changes_uncommitted": true,
+  "date": "2026-12-20",
+  "files": [
+    {
+      "id": "M01",
+      "path": "backend/src/index.ts",
+      "sha256": "36f98e8ef623315956ee5bd0c6e64eeca49e411f323a3ace605e8509a2ef5bc3",
+      "purpose": "API, xác thực kết nối, heartbeat, rate limit"
+    },
+    {
+      "id": "M02",
+      "path": "backend/src/RoomManager.ts",
+      "sha256": "e58a6c14ea1d0e925ac490c8fa4bf03878897355d3d19000e3f48431d2d7b258",
+      "purpose": "Phòng, giờ, quyền, phục hồi và cache vị trí"
+    },
+    {
+      "id": "M03",
+      "path": "backend/src/database.ts",
+      "sha256": "0636ae16c16eb6630178c69978820060607b912bacc17eb4107fdff7c8ccc4d8",
+      "purpose": "Kết nối, khởi tạo schema và giao dịch lưu"
+    },
+    {
+      "id": "M04",
+      "path": "backend/sql/schema.sql",
+      "sha256": "9517e213e4e932c0c82004dd6717d734d0d0d05828dce86de4b724a441e5b77e",
+      "purpose": "Bảng, kiểu dữ liệu, khóa và chỉ mục"
+    },
+    {
+      "id": "M05",
+      "path": "frontend/src/screens/Computer.tsx",
+      "sha256": "387fc42dbbd0d4930b262d41ec576a5acd592de0695e7720275bae490845e0d3",
+      "purpose": "Điều phối Worker, ván và thao tác người dùng"
+    },
+    {
+      "id": "M06",
+      "path": "frontend/src/game/computerEngine.ts",
+      "sha256": "dfce89b56a6839a74883bf14266bf04558119004ba164b4d86388e4ca50e3c6b",
+      "purpose": "Đánh giá vị trí và ngân sách tìm kiếm"
+    },
+    {
+      "id": "M07",
+      "path": "frontend/src/game/computerSession.ts",
+      "sha256": "f4110155e0355c453bd984f4461ad7c9086d24aa08a691dcc52dbfbd92857f04",
+      "purpose": "Kiểm tra và khôi phục phiên ván máy"
+    },
+    {
+      "id": "M08",
+      "path": "frontend/src/components/ChessBoard.tsx",
+      "sha256": "0d6621e5a4d42789dca1c503d912c9c3ac7578a03a61e0030618b79d7f27fe5f",
+      "purpose": "Hiển thị, phong cấp và callback nước đi"
+    },
+    {
+      "id": "M09",
+      "path": "frontend/src/App.tsx",
+      "sha256": "319644ebdb812f2ad270534cf4bfa7b46149a94a9583fa1434f4d766f9e7199d",
+      "purpose": "Route và tải màn hình theo nhu cầu"
+    },
+    {
+      "id": "M10",
+      "path": "backend/src/static.ts",
+      "sha256": "68f1e676081706175e9ad221bec96f5d8d2812978bbe17b665977b0cf9792639",
+      "purpose": "Streaming, HEAD và ETag"
+    },
+    {
+      "id": "M11",
+      "path": "TEST-RESULTS.md",
+      "sha256": "709668cf7a5c591cf36556ef1079abacc616b9f2b1e9dc919e1e26f1cee225f5",
+      "purpose": "Kết quả đã chạy và giới hạn kiểm chứng"
+    },
+    {
+      "id": "M12",
+      "path": "docs/OPTIMIZATION.md",
+      "sha256": "c1e8fe5c1e4f9d5757e0655d2d87a3597a80e2a0197c160beb380c857314685b",
+      "purpose": "Thiết kế và số liệu tối ưu"
+    }
+  ]
+}
