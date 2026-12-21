@@ -6,6 +6,8 @@ Website cờ vua trực tuyến với tài khoản, phòng bằng mã, ghép tr�
 
 Sau khi clone hoặc pull, mở thư mục [docs/bao-cao](docs/bao-cao) bằng File Explorer. Trên GitHub, chọn từng tệp rồi bấm **Download raw file** để mở bằng Word.
 
+- [Kịch bản đầy đủ, 23 sơ đồ và demo](docs/bao-cao/Kich_ban_day_du_KingOfChess.docx)
+- [Bộ kiểm tra HTTP bằng Postman](tests/KingOfChess.postman_collection.json) — chạy theo thứ tự trên localhost:8080. Mỗi lần chạy tạo hai tài khoản khách.
 - [Kịch bản thuyết trình cá nhân 5–10 phút](docs/bao-cao/Kich_ban_KingOfChess.docx)
 - [Hướng dẫn chạy và phân tích luồng xử lý từng chức năng](docs/bao-cao/Huong_dan_chay_va_phan_tich_code_KingOfChess.docx)
 - [Báo cáo đồ án](docs/bao-cao/Bao_cao_KingOfChess_hoan_thien.docx)

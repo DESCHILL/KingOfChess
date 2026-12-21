@@ -1,0 +1,313 @@
+{
+  "info": {
+    "name": "KingOfChess - HTTP demo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "tab0",
+      "value": "00000000000000000000000000000000"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 • Kiểm tra SQL",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Dữ liệu trả về\",()=>{const d=pm.response.json();pm.expect(d.database).to.eql(\"connected\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/health",
+        "header": []
+      }
+    },
+    {
+      "name": "02A • Tạo khách A",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"tabA\",pm.variables.replaceIn(\"{{$guid}}\").replace(/-/g,\"\").toLowerCase());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Dữ liệu trả về\",()=>{const d=pm.response.json();pm.expect(d.user.isGuest).to.eql(true);pm.collectionVariables.set(\"idA\",d.user.id);});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/auth/guest",
+        "header": [
+          {
+            "key": "X-Tab-Id",
+            "value": "{{tabA}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "02B • Tạo khách B",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"tabB\",pm.variables.replaceIn(\"{{$guid}}\").replace(/-/g,\"\").toLowerCase());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Dữ liệu trả về\",()=>{const d=pm.response.json();pm.expect(d.user.isGuest).to.eql(true);pm.collectionVariables.set(\"idB\",d.user.id);});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/auth/guest",
+        "header": [
+          {
+            "key": "X-Tab-Id",
+            "value": "{{tabB}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "03A • Kiểm tra danh tính A",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Dữ liệu trả về\",()=>{const d=pm.response.json();pm.expect(d.user.id).to.eql(pm.collectionVariables.get(\"idA\"));pm.expect(d.user.id).not.to.eql(pm.collectionVariables.get(\"idB\"));});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/me",
+        "header": [
+          {
+            "key": "X-Tab-Id",
+            "value": "{{tabA}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "03B • Kiểm tra danh tính B",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Dữ liệu trả về\",()=>{const d=pm.response.json();pm.expect(d.user.id).to.eql(pm.collectionVariables.get(\"idB\"));pm.expect(d.user.id).not.to.eql(pm.collectionVariables.get(\"idA\"));});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/me",
+        "header": [
+          {
+            "key": "X-Tab-Id",
+            "value": "{{tabB}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "04 • Lịch sử A",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Dữ liệu trả về\",()=>{const d=pm.response.json();pm.expect(d.games).to.be.an(\"array\");});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/games",
+        "header": [
+          {
+            "key": "X-Tab-Id",
+            "value": "{{tabA}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "05 • Lịch sử khi chưa đăng nhập",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));",
+              "pm.test(\"Dữ liệu trả về\",()=>{const d=pm.response.json();pm.expect(d.error).to.exist;});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/games",
+        "header": [
+          {
+            "key": "X-Tab-Id",
+            "value": "{{tab0}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "06A • Đăng xuất A",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Dữ liệu trả về\",()=>{const d=pm.response.json();pm.expect(d.ok).to.eql(true);});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/auth/logout",
+        "header": [
+          {
+            "key": "X-Tab-Id",
+            "value": "{{tabA}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "06B • Đăng xuất B",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Dữ liệu trả về\",()=>{const d=pm.response.json();pm.expect(d.ok).to.eql(true);});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/auth/logout",
+        "header": [
+          {
+            "key": "X-Tab-Id",
+            "value": "{{tabB}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "07 • Kiểm tra A đã đăng xuất",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));",
+              "pm.test(\"Dữ liệu trả về\",()=>{const d=pm.response.json();pm.expect(d.error).to.exist;});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/games",
+        "header": [
+          {
+            "key": "X-Tab-Id",
+            "value": "{{tabA}}"
+          }
+        ]
+      }
+    }
+  ]
+}
